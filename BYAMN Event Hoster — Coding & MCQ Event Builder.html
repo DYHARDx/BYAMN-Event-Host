@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BYAMN Event Hoster — Coding &amp; MCQ Event Builder</title>
+<meta name="claude:search" content="BYAMN Event Hoster (byamn.xyz) is a form-based editor for creating timed coding-challenge and MCQ quiz event definitions. Fill in event details, organizer, rules, languages and questions, watch the JSON update live in a line-numbered editor, then download or copy it. A clean two-pane admin tool with a section sidebar and collapsible question cards. Also known as a quiz JSON generator or contest config builder.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5f7;--panel:#fff;--ink:#15181e;--ink2:#3d4450;--muted:#6b7380;--line:#e6e8ec;--line2:#d3d8df;--field:#fff;--hover:#f3f5f7;--accent:#0d7a6f;--accent-ink:#fff;--accent-soft:#e3f4f1;--danger:#cf2a45;--danger-soft:#fdecef;--easy:#0d7a6f;--easy-bg:#e3f4f1;--medium:#a85d00;--medium-bg:#fff0d4;--hard:#cf2a45;--hard-bg:#fdecef}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b0d10;--panel:#13161a;--ink:#eceef1;--ink2:#c2c7cf;--muted:#8a919c;--line:#22272e;--line2:#2e353e;--field:#0f1215;--hover:#1a1e23;--accent:#3dd6c3;--accent-ink:#04201c;--accent-soft:#12302c;--danger:#ff7088;--danger-soft:#33171e;--easy:#3dd6c3;--easy-bg:#12302c;--medium:#ffc25c;--medium-bg:#3a2d10;--hard:#ff7088;--hard-bg:#3a1822}}
+:root[data-theme="dark"]{--bg:#0b0d10;--panel:#13161a;--ink:#eceef1;--ink2:#c2c7cf;--muted:#8a919c;--line:#22272e;--line2:#2e353e;--field:#0f1215;--hover:#1a1e23;--accent:#3dd6c3;--accent-ink:#04201c;--accent-soft:#12302c;--danger:#ff7088;--danger-soft:#33171e;--easy:#3dd6c3;--easy-bg:#12302c;--medium:#ffc25c;--medium-bg:#3a2d10;--hard:#ff7088;--hard-bg:#3a1822}
+*{box-sizing:border-box}
+:root{color-scheme:light dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--panel)}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+.top{position:sticky;top:env(safe-area-inset-top,0px);box-shadow:0 1px 0 var(--line),0 4px 14px rgba(15,20,30,.04);z-index:30;background:var(--panel);border-bottom:1px solid var(--line)}
+.top-in{max-width:1440px;margin:0 auto;padding:10px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mark{width:32px;height:32px;border-radius:8px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:600 14px "JetBrains Mono",monospace}
+.brand{display:flex;flex-direction:column;line-height:1.25;margin-right:auto}
+.brand b{font-size:14.5px;font-weight:650}.brand span{font-size:12px;color:var(--muted)}
+.top-acts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top-acts select{width:auto;padding:8px 10px;font-weight:600;font-size:13px}
+.wrap{max-width:1440px;margin:0 auto;padding:24px;display:grid;grid-template-columns:176px minmax(0,1fr) 440px;gap:28px;align-items:start}
+@media(max-width:1180px){.wrap{grid-template-columns:minmax(0,1fr) 420px}.nav{display:none}}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}.sticky{position:static!important;height:auto!important}main{padding:4px 18px 24px!important}.top-in{padding:10px 14px}.brand span{display:none}pre{max-height:420px}}
+.nav{position:sticky;top:88px;display:flex;flex-direction:column;gap:2px}
+.nav a{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-weight:600;font-size:13.5px}
+.nav a:hover{background:var(--hover)}
+.nav a.on{background:var(--accent-soft);color:var(--accent)}
+.nav .c{font:500 11.5px "JetBrains Mono",monospace;color:var(--muted)}
+main{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:4px 36px 36px;min-width:0}
+.hero{padding:28px 0 6px}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.03em;font-weight:700;margin:0 0 6px}
+.sub{color:var(--muted);margin:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.stat{padding:5px 12px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;color:var(--muted);background:var(--hover)}
+.stat b{color:var(--ink);font-weight:650}
+section{padding:28px 0;border-top:1px solid var(--line);scroll-margin-top:84px}
+.hero+section{margin-top:22px}
+h2{font-size:17px;font-weight:650;letter-spacing:-.015em;margin:0 0 2px}
+.note{color:var(--muted);margin:0 0 8px}
+label{display:block;font-size:13px;font-weight:600;color:var(--ink2);margin:16px 0 6px}
+input,textarea,select{width:100%;padding:9px 12px;border:1px solid var(--line2);border-radius:9px;background:var(--field);color:var(--ink);font:inherit;transition:border-color .15s,box-shadow .15s}
+input:hover,textarea:hover,select:hover{border-color:var(--muted)}
+input:focus,textarea:focus,select:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+textarea{min-height:76px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 16px}
+@media(max-width:640px){.row,.row3{grid-template-columns:1fr}}
+.hint{font-size:12px;color:var(--muted);margin-top:5px}
+button{font:inherit;font-weight:600;font-size:13px;padding:8px 14px;border-radius:9px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.35;pointer-events:none}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+button.primary:hover{filter:brightness(1.1);background:var(--accent)}
+button.danger{color:var(--danger)}
+button.danger:hover{background:var(--danger-soft);border-color:var(--danger)}
+button.add{width:100%;border-style:dashed;color:var(--ink2);padding:11px;background:transparent;margin-top:4px}
+button.add:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.seg{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line2);border-radius:11px;background:var(--hover)}
+.seg button{border:0;background:transparent;padding:8px 18px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.rule{display:flex;gap:10px;margin-bottom:10px;align-items:flex-start}
+.rule textarea{min-height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line2);border-radius:99px;padding:4px 6px 4px 13px;background:var(--hover);font-weight:600;font-size:13px}
+.chip button{padding:0;width:22px;height:22px;border-radius:50%;border:0;background:transparent;color:var(--muted);font-size:15px;line-height:1}
+.chip button:hover{background:var(--danger-soft);color:var(--danger)}
+.add-lang{display:flex;gap:8px;margin-top:14px}.add-lang input{max-width:240px}
+.item{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--panel);overflow:hidden}
+.item.open{border-color:var(--line2);box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.item-head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;user-select:none}
+.item-head:hover{background:var(--hover)}
+.chev{width:7px;height:7px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s;flex:none;margin:0 3px}
+.item.open .chev{transform:rotate(45deg)}
+.qn{display:grid;place-items:center;min-width:26px;height:26px;border-radius:7px;background:var(--accent-soft);color:var(--accent);font:600 12px "JetBrains Mono",monospace;flex:none}
+.qmeta{flex:1;min-width:0;display:flex;flex-direction:column}
+.qt{font-weight:650;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qp{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-style:normal;font-size:11.5px;font-weight:650;padding:2px 9px;border-radius:99px;flex:none}
+.badge.Easy{color:var(--easy);background:var(--easy-bg)}.badge.Medium{color:var(--medium);background:var(--medium-bg)}.badge.Hard{color:var(--hard);background:var(--hard-bg)}
+.acts{display:flex;gap:4px;flex:none}
+.acts button{width:30px;height:30px;padding:0;font-size:14px;line-height:1}
+.qbody{display:none;padding:2px 18px 20px;border-top:1px solid var(--line)}
+.item.open .qbody{display:block}
+.opts{display:grid;gap:8px;margin-bottom:10px}
+.opt{display:flex;align-items:center;gap:10px}
+.opt input[type=radio]{width:18px;height:18px;flex:none;accent-color:var(--accent);padding:0}
+.opt button{padding:6px 11px}
+.hint-i{font-weight:500;color:var(--muted)}
+.sticky{position:sticky;top:88px;height:calc(100vh - 112px);display:flex;flex-direction:column;gap:10px}
+.code{flex:1;min-height:0;display:flex;flex-direction:column;background:#0d1014;border:1px solid #1d232b;border-radius:14px;overflow:hidden;color:#d7dce3}
+.tab{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 16px;background:#12161b;border-bottom:1px solid #1d232b;font:500 12px "JetBrains Mono",monospace;color:#8a919c}
+.tab i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3dd6c3;margin-right:8px}
+.tab-r{display:flex;align-items:center;gap:10px}
+.tab button{background:#1b2027;border-color:#2a313a;color:#d7dce3;padding:5px 12px;font-size:12px}
+.tab button:hover{background:#242a33}
+pre{flex:1;min-height:0;margin:0;overflow:auto;padding:14px 0;counter-reset:l;font:12.5px/1.7 "JetBrains Mono",ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+.ln{display:block;counter-increment:l;padding:0 16px 0 58px;text-indent:-58px}
+.ln::before{content:counter(l);display:inline-block;width:44px;margin-right:14px;text-align:right;text-indent:0;color:#4a525d;user-select:none}
+pre .k{color:#8fb4ff}pre .s{color:#7fe0b0}pre .n{color:#ffb86b}
+.msg{flex:none;padding:11px 14px;border-radius:12px;font-size:13px;font-weight:600;background:var(--accent-soft);color:var(--accent)}
+.msg.err{background:var(--danger-soft);color:var(--danger)}
+.msg:empty::before{content:"Valid — ready to export."}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+dialog{border:1px solid var(--line2);border-radius:14px;padding:22px;width:min(520px,92vw);background:var(--panel);color:var(--ink);box-shadow:0 24px 64px rgba(0,0,0,.28)}
+dialog::backdrop{background:rgba(10,12,16,.55)}
+dialog h3{margin:0 0 4px;font-size:16px;font-weight:650}
+dialog p{margin:0;color:var(--muted)}
+#dlgInput{min-height:200px;margin-top:12px;font:12.5px/1.6 "JetBrains Mono",ui-monospace,monospace}
+.dlg-acts{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.hero .sub{max-width:56ch}
+.foot{max-width:1440px;margin:0 auto;padding:8px 24px 28px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12.5px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}.foot a:hover{text-decoration:underline}
+/* header + responsive */
+.top-in{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px}
+.logo{display:flex;align-items:center;gap:12px;min-width:0}
+.brand{margin-right:0;min-width:0}.brand b{white-space:nowrap}
+.top-mid{justify-self:center}
+.top-mid .seg button{padding:7px 18px}
+.top-acts{display:flex;gap:8px}
+@media(max-width:1180px){.nav{display:flex!important;flex-direction:row;overflow-x:auto;grid-column:1/-1;position:static;gap:6px;padding-bottom:2px}.nav a{white-space:nowrap;border:1px solid var(--line);background:var(--panel);gap:8px}}
+@media(max-width:720px){.top-in{grid-template-columns:1fr auto;gap:10px 12px}.top-mid{grid-column:1/-1;grid-row:2;justify-self:stretch}.seg{display:flex;width:100%}.seg button{flex:1}}
+@media(max-width:900px){input,textarea,select{font-size:16px}button{min-height:40px}.hero h1{font-size:24px}.rule{flex-direction:column}.rule button{align-self:flex-end}.add-lang input{max-width:none}}
+@media(max-width:520px){.brand{display:none}.badge{display:none}.item-head{gap:8px;padding:10px}.acts{gap:2px}.acts button{width:28px;height:28px;min-height:0}.chev{margin:0}.qbody{padding:2px 12px 16px}main{padding:2px 14px 20px!important}.wrap{padding:10px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="logo"><div class="mark">{}</div><div class="brand"><b>BYAMN Event Hoster</b><span>byamn.xyz</span></div></div>
+<div class="top-mid"><div class="seg" role="group" aria-label="Event type"><button type="button" id="typeCode" aria-pressed="true">Coding problem</button><button type="button" id="typeMcq" aria-pressed="false">MCQ</button></div></div>
+<div class="top-acts"><input type="file" id="imp" accept=".json,application/json" hidden><button id="impBtn" type="button">Import</button><button class="primary" id="dl" type="button">Download</button></div></div></header>
+<div class="wrap">
+<nav class="nav" aria-label="Sections"><a href="#sec-event" class="on">Event details</a><a href="#sec-org">Organizer</a><a href="#sec-rules">Rules <span class="c" id="cRules">0</span></a><a href="#sec-langs">Languages <span class="c" id="cLangs">0</span></a><a href="#sec-questions">Questions <span class="c" id="cQs">0</span></a></nav>
+<main>
+  <div class="hero"><h1>Event configuration</h1><p class="sub">Complete the details on the left. The JSON on the right updates as you type.</p>
+  <div class="stats"><span class="stat"><b id="sQs">0</b> questions</span><span class="stat"><b id="sPts">0</b> points</span><span class="stat"><b id="sMin">0</b> min</span></div></div>
+
+  <section id="sec-event">
+    <h2>Event details</h2><p class="note">Core information shown on the event page.</p>
+    <div class="row">
+      <div><label for="title">Title</label><input id="title"></div>
+      <div><label for="slug">Slug</label><input id="slug"><div class="hint">Generated from the title until you edit it.</div></div>
+    </div>
+    <label for="summary">Summary</label><textarea id="summary"></textarea>
+    <label for="description">Description</label><textarea id="description"></textarea>
+    <div class="row3">
+      <div><label for="deadline">Deadline (UTC)</label><input id="deadline" type="datetime-local"></div>
+      <div><label for="deadlineLabel">Deadline label</label><input id="deadlineLabel"><div class="hint">Generated from the deadline until you edit it.</div></div>
+      <div><label for="durationMinutes">Duration (minutes)</label><input id="durationMinutes" type="number" min="1"></div>
+    </div>
+    <div class="row"><div><label for="baseAttended">Base attended</label><input id="baseAttended" type="number" min="0"></div><div><label for="negativeMarks">Negative marks per wrong answer</label><input id="negativeMarks" type="number" min="0" step="any" placeholder="Optional"><div class="hint">Leave empty to omit it from the JSON.</div></div></div>
+  </section>
+
+  <section id="sec-org">
+    <h2>Organizer</h2><p class="note">The organization hosting the event.</p>
+    <div class="row">
+      <div><label for="orgName">Name</label><input id="orgName"></div>
+      <div><label for="orgTagline">Tagline</label><input id="orgTagline"></div>
+    </div>
+    <label for="orgDesc">Description</label><textarea id="orgDesc"></textarea>
+    <label for="orgLogo">Logo path</label><input id="orgLogo">
+  </section>
+
+  <section id="sec-rules">
+    <h2>Rules</h2><p class="note">Rules shown to participants before and during the event.</p>
+    <div id="rules"></div>
+    <button class="add" id="addRule" type="button">Add rule</button>
+  </section>
+
+  <section id="sec-langs">
+    <h2>Languages</h2><p class="note">Languages allowed in the arena. For MCQ events, keep only “MCQ”.</p>
+    <div id="langs" class="chips"></div>
+    <div class="add-lang"><input id="newLang" placeholder="e.g. Go"><button id="addLang" type="button">Add language</button></div>
+  </section>
+
+  <section id="sec-questions">
+    <h2>Questions</h2><p class="note">Add, edit and reorder the questions. Click a row to expand it.</p>
+    <div id="questions"></div>
+    <button class="add" id="addQ" type="button">Add question</button>
+  </section>
+</main>
+
+<aside><div class="sticky"><div class="code"><div class="tab"><span><i></i><span id="fname">event.json</span></span><span class="tab-r"><span id="size"></span><button id="copy" type="button">Copy</button></span></div><pre id="out"></pre></div><div id="msg" class="msg" role="status"></div></div></aside>
+</div>
+
+<footer class="foot"><span>© BYAMN Event Hoster</span><a href="https://byamn.xyz" target="_blank" rel="noopener">byamn.xyz</a></footer>
+<dialog id="dlg" aria-labelledby="dlgTitle"><h3 id="dlgTitle"></h3><p id="dlgText"></p><textarea id="dlgInput" spellcheck="false" placeholder="Paste JSON here"></textarea><div class="dlg-acts"><button id="dlgFile" type="button" hidden style="margin-right:auto">Upload file…</button><button id="dlgNo" type="button">Cancel</button><button class="primary" id="dlgYes" type="button">Confirm</button></div></dialog>
+<script>
+const SAMPLE_CODE = {
+  slug:"byamn-winter-coding-challenge-2027",
+  title:"BYAMN Winter Coding Challenge 2027",
+  summary:"Solve 5 foundational coding problems across arrays, strings, and math under proctored timed conditions.",
+  description:"Test your core problem-solving speed and accuracy in this timed coding event. Each problem is evaluated out of 10 points based on logic, edge-case handling, and output accuracy.",
+  deadline:"2027-01-31T23:59:00Z",
+  deadlineLabel:"Jan 31, 2027",
+  durationMinutes:45,
+  baseAttended:840,
+  associatedBy:{name:"BYAMN Developer Guild",tagline:"Open Engineering Community",description:"BYAMN Developer Guild organizes monthly proctored coding sprints and technical assessments for students and early-career engineers.",logoPath:"/icon.svg"},
+  rules:[
+    "Browser tab switching or minimizing the window immediately exits and locks your event session.",
+    "Copy, paste, cut, and right-click are disabled inside the coding arena.",
+    "No Study Helper or external assistance is available during the event.",
+    "Each problem is scored out of 10 points. Your progress auto-saves if you go offline (1 recovery chance allowed; intentional submit is final)."
+  ],
+  languages:["Python","JavaScript","TypeScript","Java","C","C++","C#"],
+  questions:[
+    {id:"ev1-q1",number:1,title:"Even-Odd Difference",difficulty:"Easy",maxScore:10,statement:"Given a list of space-separated integers, compute the sum of all even integers minus the sum of all odd integers.",inputFormat:"Space-separated integers on a single line.",outputFormat:"A single integer representing (sum of evens - sum of odds).",sampleInput:"1 2 3 4 5 6",sampleOutput:"3"},
+    {id:"ev1-q2",number:2,title:"Reverse Words Order",difficulty:"Easy",maxScore:10,statement:"Given a sentence of space-separated words, print the words in reverse order separated by single spaces.",inputFormat:"A single line of words.",outputFormat:"Words in reverse order.",sampleInput:"learn practice build byamn",sampleOutput:"byamn build practice learn"},
+    {id:"ev1-q3",number:3,title:"Second Largest Distinct",difficulty:"Medium",maxScore:10,statement:"Find the second largest distinct integer in a given list. Print -1 if fewer than two distinct values exist.",inputFormat:"Space-separated integers.",outputFormat:"Second largest distinct integer or -1.",sampleInput:"12 35 1 10 34 1",sampleOutput:"34"},
+    {id:"ev1-q4",number:4,title:"Balanced Brackets Validator",difficulty:"Medium",maxScore:10,statement:"Given a string containing only (), [], and {}, print YES if every bracket is closed in the correct order, otherwise print NO.",inputFormat:"A single bracket string.",outputFormat:"YES or NO.",sampleInput:"{[()]}",sampleOutput:"YES"},
+    {id:"ev1-q5",number:5,title:"Maximum Contiguous Subarray",difficulty:"Hard",maxScore:10,statement:"Given an integer array that may include negative numbers, find the maximum sum of any non-empty contiguous subarray.",inputFormat:"Space-separated integers.",outputFormat:"Single integer maximum subarray sum.",sampleInput:"-2 1 -3 4 -1 2 1 -5 4",sampleOutput:"6"}
+  ]
+};
+
+const SAMPLE_MCQ = {
+  slug:"cs-fundamentals-mcq-sprint-2027",
+  title:"CS Fundamentals MCQ Sprint 2027",
+  summary:"Fast-paced 5-question MCQ challenge covering time complexity, data structures, SQL, and OS basics.",
+  description:"Test your core Computer Science fundamentals with timed multiple-choice questions. Every correct answer earns 10 points toward the live leaderboard.",
+  deadline:"2026-12-18T00:00:00Z",
+  deadlineLabel:"Dec 18, 2026",
+  durationMinutes:15,
+  baseAttended:650,
+  negativeMarks:2,
+  associatedBy:{name:"Nexus Spring of Code",tagline:"Open Engineering Community",description:"Nexus Spring of Code organizes timed coding and CS fundamentals sprints for students and developers.",logoPath:"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTou7EysnSFjLFh1t4klqOcqpuFlDHblTUV_OfQAvQsMVhOyXVJi1wCEcU&s=10"},
+  rules:[
+    "Switching browser tabs or exiting fullscreen ends the event immediately.",
+    "Each correct MCQ answer awards 10 points.",
+    "Intentional submission is final; your progress auto-saves on unexpected disconnects."
+  ],
+  languages:["MCQ"],
+  questions:[
+    {id:"mcq-ev-1",number:1,title:"Binary Search Worst-Case Complexity",type:"mcq",difficulty:"Easy",maxScore:10,statement:"What is the worst-case time complexity of binary search on a sorted array of n elements?",options:["O(1)","O(log n)","O(n)","O(n log n)"],correctAnswer:"O(log n)"},
+    {id:"mcq-ev-2",number:2,title:"FIFO Data Structure",type:"mcq",difficulty:"Easy",maxScore:10,statement:"Which data structure strictly follows First-In, First-Out (FIFO) ordering?",options:["Stack","Queue","Binary Search Tree","Hash Table"],correctAnswer:"Queue"},
+    {id:"mcq-ev-3",number:3,title:"BST Sorted Traversal",type:"mcq",difficulty:"Medium",maxScore:10,statement:"Which traversal of a Binary Search Tree visits all node values in ascending sorted order?",options:["Pre-order","In-order","Post-order","Level-order"],correctAnswer:"In-order"},
+    {id:"mcq-ev-4",number:4,title:"SQL Group Filtering Clause",type:"mcq",difficulty:"Medium",maxScore:10,statement:"Which SQL clause filters aggregated groups created by GROUP BY?",options:["WHERE","HAVING","ORDER BY","DISTINCT"],correctAnswer:"HAVING"},
+    {id:"mcq-ev-5",number:5,title:"Unweighted Shortest Path",type:"mcq",difficulty:"Medium",maxScore:10,statement:"Which algorithm finds the shortest path in an unweighted graph?",options:["Depth-First Search (DFS)","Breadth-First Search (BFS)","Merge Sort","Quick Sort"],correctAnswer:"Breadth-First Search (BFS)"}
+  ]
+};
+const BLANK = {slug:"",title:"",summary:"",description:"",deadline:"",deadlineLabel:"",durationMinutes:30,baseAttended:0,negativeMarks:"",associatedBy:{name:"",tagline:"",description:"",logoPath:""},rules:[],languages:[],questions:[]};
+const LANGS_DEFAULT=["Python","JavaScript","TypeScript","Java","C","C++","C#"];
+function conv(q,t){q.type=t;if(t==="mcq"&&!q.options){q.options=["","","",""];q.correctIdx=0}}
+function paintType(){$("typeCode").setAttribute("aria-pressed",S.eventType==="coding");$("typeMcq").setAttribute("aria-pressed",S.eventType==="mcq")}
+function setEventType(t){
+  if(S.eventType===t) return;
+  S.eventType=t; S.questions.forEach(q=>conv(q,t));
+  if(t==="mcq") S.languages=["MCQ"];
+  else if(S.languages.length===1&&S.languages[0]==="MCQ") S.languages=LANGS_DEFAULT.slice();
+  paintType();renderLangs();renderQs();refresh();
+}
+function ask({title,text="",input=false,ok="Confirm",file=false}){
+  return new Promise(res=>{
+    const d=$("dlg"),ta=$("dlgInput");
+    $("dlgTitle").textContent=title;$("dlgText").textContent=text;ta.hidden=!input;ta.value="";$("dlgYes").textContent=ok;$("dlgFile").hidden=!file;$("dlgFile").onclick=()=>$("imp").click();
+    const done=v=>{d.onclose=null;d.close();res(v)};
+    $("dlgYes").onclick=()=>done(input?ta.value:true);$("dlgNo").onclick=()=>done(input?null:false);
+    d.onclose=()=>res(input?null:false);
+    d.showModal();if(input)ta.focus();
+  });
+}
+let S, lastJSON="";
+function stats(){const o=JSON.parse(lastJSON);$("sQs").textContent=$("cQs").textContent=o.questions.length;$("sPts").textContent=o.questions.reduce((a,q)=>a+(q.maxScore||0),0);$("sMin").textContent=o.durationMinutes;$("cRules").textContent=o.rules.length;$("cLangs").textContent=o.languages.length}
+let slugTouched = true, labelTouched = true;
+const $ = id => document.getElementById(id);
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+const slugify = t => t.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
+const toLocalInput = iso => iso ? iso.replace(/:\d\dZ$/,"").replace(/Z$/,"").slice(0,16) : "";
+const fromLocalInput = v => v ? v + ":00Z" : "";
+function labelFrom(iso){
+  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso||"");
+  return m ? `${MON[+m[2]-1]} ${+m[3]}, ${m[1]}` : "";
+}
+const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/"/g,"&quot;");
+
+function renderStatic(){
+  $("title").value=S.title; $("slug").value=S.slug; $("summary").value=S.summary;
+  $("description").value=S.description; $("deadline").value=toLocalInput(S.deadline);
+  $("deadlineLabel").value=S.deadlineLabel; $("durationMinutes").value=S.durationMinutes;
+  $("baseAttended").value=S.baseAttended; $("negativeMarks").value=S.negativeMarks??"";
+  $("orgName").value=S.associatedBy.name; $("orgTagline").value=S.associatedBy.tagline;
+  $("orgDesc").value=S.associatedBy.description; $("orgLogo").value=S.associatedBy.logoPath;
+}
+function renderRules(){
+  $("rules").innerHTML = S.rules.map((r,i)=>`<div class="rule"><textarea data-rule="${i}" aria-label="Rule ${i+1}">${esc(r)}</textarea><button class="danger" data-delrule="${i}" type="button">Remove</button></div>`).join("");
+}
+function renderLangs(){
+  $("langs").innerHTML = S.languages.map((l,i)=>`<span class="chip">${esc(l)}<button data-dellang="${i}" type="button" aria-label="Remove ${esc(l)}">×</button></span>`).join("");
+}
+function qHead(q,i){
+  const b=(l,a,t,c="")=>`<button class="${c}" ${a}="${i}" type="button" aria-label="${l}" title="${l}">${t}</button>`;
+  return `<div class="item-head" data-toggle="${i}" role="button" tabindex="0" aria-expanded="${!!q._open}"><span class="chev" aria-hidden="true"></span><span class="qn">${q.number}</span><span class="qmeta"><span class="qt">${esc(q.title)||"Untitled question"}</span><span class="qp">${esc(q.statement)||"No statement yet"}</span></span><em class="badge ${esc(q.difficulty)}">${esc(q.difficulty)}</em><span class="acts">${i===0?`<button type="button" disabled>↑</button>`:b("Move up","data-up","↑")}${i===S.questions.length-1?`<button type="button" disabled>↓</button>`:b("Move down","data-down","↓")}${b("Remove question","data-delq","✕","danger")}</span></div>`}
+function qBody(q,i){
+  const mcq=q.type==="mcq";
+  let x=`<div class="row"><div><label>ID</label><input data-q="${i}" data-k="id" value="${esc(q.id)}"></div>
+    <div><label>Difficulty</label><select data-q="${i}" data-k="difficulty">${["Easy","Medium","Hard"].map(d=>`<option ${d===q.difficulty?"selected":""}>${d}</option>`).join("")}</select></div></div>
+    <div class="row"><div><label>Title</label><input data-q="${i}" data-k="title" value="${esc(q.title)}"></div>
+    <div><label>Max score</label><input type="number" data-q="${i}" data-k="maxScore" value="${esc(q.maxScore)}"></div></div>
+    <label>Statement</label><textarea data-q="${i}" data-k="statement">${esc(q.statement)}</textarea>`;
+  if(mcq){
+    x+=`<label>Options <span class="hint-i">(select the correct answer)</span></label><div class="opts">`+q.options.map((o,j)=>`<div class="opt"><input type="radio" name="ans${i}" data-ans="${i}" value="${j}" ${q.correctIdx===j?"checked":""} aria-label="Mark option ${j+1} correct"><input data-opt="${i}" data-j="${j}" value="${esc(o)}" placeholder="Option ${j+1}"><button class="danger" data-delopt="${i}" data-j="${j}" type="button" aria-label="Remove option ${j+1}" ${q.options.length<=2?"disabled":""}>×</button></div>`).join("")+`</div><button data-addopt="${i}" type="button">Add option</button>`;
+  }else{
+    x+=`<div class="row"><div><label>Input format</label><textarea data-q="${i}" data-k="inputFormat">${esc(q.inputFormat)}</textarea></div>
+      <div><label>Output format</label><textarea data-q="${i}" data-k="outputFormat">${esc(q.outputFormat)}</textarea></div>
+      <div><label>Sample input</label><textarea data-q="${i}" data-k="sampleInput">${esc(q.sampleInput)}</textarea></div>
+      <div><label>Sample output</label><textarea data-q="${i}" data-k="sampleOutput">${esc(q.sampleOutput)}</textarea></div></div>`;
+  }
+  return x;
+}
+function renderQs(){
+  $("questions").innerHTML=S.questions.map((q,i)=>`<div class="item ${esc(q.difficulty)}${q._open?" open":""}">${qHead(q,i)}<div class="qbody">${qBody(q,i)}</div></div>`).join("");
+}
+function bump(id,n){return /\d+$/.test(id||"")?id.replace(/\d+$/,n):(id?id+"-":"q")+n}
+function renumber(){S.questions.forEach((q,i)=>{q.number=i+1;q.id=bump(q.id,i+1)})}
+function buildQ(q,i){
+  const n=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
+  const base={id:q.id,number:i+1,title:q.title};
+  if(q.type==="mcq"){const o=q.options||[];return {...base,type:"mcq",difficulty:q.difficulty,maxScore:n(q.maxScore,10),statement:q.statement,options:o,correctAnswer:o[q.correctIdx]??""}}
+  return {...base,difficulty:q.difficulty,maxScore:n(q.maxScore,10),statement:q.statement,inputFormat:q.inputFormat||"",outputFormat:q.outputFormat||"",sampleInput:q.sampleInput||"",sampleOutput:q.sampleOutput||""};
+}
+function build(){
+  const num = (v,d=0)=>{const n=Number(v);return Number.isFinite(n)?n:d};
+  return {
+    slug:S.slug, title:S.title, summary:S.summary, description:S.description,
+    deadline:S.deadline, deadlineLabel:S.deadlineLabel,
+    durationMinutes:num(S.durationMinutes), baseAttended:num(S.baseAttended),
+    ...(String(S.negativeMarks??"").trim()!==""?{negativeMarks:num(S.negativeMarks)}:{}),
+    associatedBy:{name:S.associatedBy.name,tagline:S.associatedBy.tagline,description:S.associatedBy.description,logoPath:S.associatedBy.logoPath},
+    rules:S.rules.filter(r=>r.trim()),
+    languages:S.languages,
+    questions:S.questions.map((q,i)=>buildQ(q,i))
+  };
+}
+function validate(){
+  const e=[]; const o=build();
+  if(!o.title) e.push("Title is required");
+  if(!o.slug) e.push("Slug is required");
+  if(!o.deadline) e.push("Deadline is required");
+  if(!o.questions.length) e.push("Add at least one question");
+  const ids=new Set();
+  o.questions.forEach(q=>{ if(ids.has(q.id)) e.push(`Duplicate question id: ${q.id}`); ids.add(q.id); if(!q.title) e.push(`Q${q.number}: title is required`);
+    if(q.type==="mcq"){ if(q.options.length<2||q.options.some(x=>!String(x).trim())) e.push(`Q${q.number}: fill in all options (minimum 2)`); if(!q.correctAnswer) e.push(`Q${q.number}: choose the correct answer`) } });
+  return e;
+}
+function hl(j){return j.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/("(\\.|[^"\\])*")(\s*:)?|\b-?\d+(\.\d+)?\b/g,(m,s,g,c)=>s?(c?`<span class="k">${s}</span>${c}`:`<span class="s">${s}</span>`):`<span class="n">${m}</span>`)}
+let touched=false; document.addEventListener("input",()=>{touched=true},true);
+function refresh(){
+  const j=JSON.stringify(build(),null,2);
+  lastJSON=j; $("out").innerHTML=hl(j).split("\n").map(l=>`<span class="ln">${l}</span>`).join(""); stats(); $("fname").textContent=(S.slug||"event")+".json"; $("size").textContent=(new Blob([j]).size/1024).toFixed(1)+" KB";
+  const e = validate(); const m=$("msg"), show=e.length&&touched;
+  m.className="msg"+(show?" err":""); m.textContent=show?e.join(" • "):(e.length?"Start by filling in the event details.":"");
+}
+function flash(t){ const m=$("msg"); m.className="msg"; m.textContent=t; setTimeout(refresh,2000); }
+
+// static field bindings
+const bind = (id,fn)=>$(id).addEventListener("input",e=>{fn(e.target.value);refresh()});
+bind("title",v=>{S.title=v; if(!slugTouched){S.slug=slugify(v);$("slug").value=S.slug}});
+bind("slug",v=>{S.slug=v;slugTouched=true});
+bind("summary",v=>S.summary=v);
+bind("description",v=>S.description=v);
+bind("deadline",v=>{S.deadline=fromLocalInput(v); if(!labelTouched){S.deadlineLabel=labelFrom(S.deadline);$("deadlineLabel").value=S.deadlineLabel}});
+bind("deadlineLabel",v=>{S.deadlineLabel=v;labelTouched=true});
+bind("durationMinutes",v=>S.durationMinutes=v);
+bind("baseAttended",v=>S.baseAttended=v);
+bind("negativeMarks",v=>S.negativeMarks=v);
+bind("orgName",v=>S.associatedBy.name=v);
+bind("orgTagline",v=>S.associatedBy.tagline=v);
+bind("orgDesc",v=>S.associatedBy.description=v);
+bind("orgLogo",v=>S.associatedBy.logoPath=v);
+
+// dynamic lists
+$("rules").addEventListener("input",e=>{ if(e.target.dataset.rule!==undefined){S.rules[e.target.dataset.rule]=e.target.value;refresh()} });
+$("rules").addEventListener("click",e=>{ const i=e.target.dataset.delrule; if(i!==undefined){S.rules.splice(i,1);renderRules();refresh()} });
+$("addRule").onclick=()=>{S.rules.push("");renderRules();refresh()};
+
+$("langs").addEventListener("click",e=>{ const i=e.target.dataset.dellang; if(i!==undefined){S.languages.splice(i,1);renderLangs();refresh()} });
+function addLang(){ const v=$("newLang").value.trim(); if(v&&!S.languages.includes(v)){S.languages.push(v);renderLangs();refresh()} $("newLang").value=""; }
+$("addLang").onclick=addLang;
+$("newLang").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();addLang()}});
+
+$("questions").addEventListener("input",e=>{
+  const t=e.target,d=t.dataset;
+  if(d.opt!==undefined){S.questions[d.opt].options[d.j]=t.value;refresh();return}
+  if(d.ans!==undefined){S.questions[d.ans].correctIdx=+t.value;refresh();return}
+  if(d.q===undefined) return;
+  const q=S.questions[d.q],k=d.k; q[k]=t.value;
+  const it=t.closest(".item");
+  if(k==="type"){ if(t.value==="mcq"&&!q.options){q.options=["","","",""];q.correctIdx=0} renderQs();refresh();return }
+  if(k==="title") it.querySelector(".qt").textContent=t.value||"Untitled question";
+  if(k==="statement") it.querySelector(".qp").textContent=t.value||"No statement yet";
+  if(k==="difficulty"){ it.className="item "+t.value+(q._open?" open":""); const b=it.querySelector(".badge"); b.className="badge "+t.value; b.textContent=t.value }
+  refresh();
+});
+$("questions").addEventListener("click",e=>{
+  const b=e.target.closest("button");
+  if(!b){const hd=e.target.closest("[data-toggle]");if(hd){const q=S.questions[hd.dataset.toggle];q._open=!q._open;renderQs()}return}
+  const d=b.dataset;
+  if(d.addopt!==undefined){S.questions[d.addopt].options.push("");renderQs();refresh();return}
+  if(d.delopt!==undefined){const q=S.questions[d.delopt],j=+d.j;q.options.splice(j,1);if(q.correctIdx===j)q.correctIdx=0;else if(q.correctIdx>j)q.correctIdx--;renderQs();refresh();return}
+  if(d.delq!==undefined) S.questions.splice(d.delq,1);
+  else if(d.up!==undefined){const i=+d.up;[S.questions[i-1],S.questions[i]]=[S.questions[i],S.questions[i-1]]}
+  else if(d.down!==undefined){const i=+d.down;[S.questions[i+1],S.questions[i]]=[S.questions[i],S.questions[i+1]]}
+  else return;
+  renumber(); renderQs(); refresh();
+});
+$("questions").addEventListener("keydown",e=>{const hd=e.target.closest("[data-toggle]");if(hd&&e.target===hd&&(e.key==="Enter"||e.key===" ")){e.preventDefault();const q=S.questions[hd.dataset.toggle];q._open=!q._open;renderQs()}});
+function addQuestion(type){
+  const last=S.questions[S.questions.length-1],n=S.questions.length+1;
+  const q={id:bump(last?last.id:"",n),number:n,title:"",type,difficulty:"Easy",maxScore:10,statement:"",inputFormat:"",outputFormat:"",sampleInput:"",sampleOutput:""};
+  if(type==="mcq"){q.options=["","","",""];q.correctIdx=0}
+  q._open=true; S.questions.push(q); renderQs(); refresh();
+}
+$("typeCode").onclick=()=>setEventType("coding");
+$("typeMcq").onclick=()=>setEventType("mcq");
+$("addQ").onclick=()=>addQuestion(S.eventType);
+
+// import / export
+function load(obj){
+  const b=JSON.parse(JSON.stringify(BLANK));
+  S=Object.assign(b,JSON.parse(JSON.stringify(obj)));
+  S.associatedBy=Object.assign(b.associatedBy,obj.associatedBy||{});
+  S.rules=obj.rules||[]; S.languages=obj.languages||[]; S.negativeMarks=obj.negativeMarks??"";
+  S.questions=(obj.questions||[]).map(q=>{q=Object.assign({},q);
+    if(q.type==="mcq"){q.options=(q.options||[]).slice();const k=q.options.indexOf(q.correctAnswer);q.correctIdx=k>=0?k:0}else q.type="coding";
+    return q});
+  S.eventType=(S.questions.some(q=>q.type==="mcq")||(!S.questions.length&&S.languages.length===1&&S.languages[0]==="MCQ"))?"mcq":"coding";
+  S.questions.forEach(q=>conv(q,S.eventType));
+  if(S.questions[0]) S.questions[0]._open=true;
+  slugTouched=true; labelTouched=true; paintType();
+  renderStatic();renderRules();renderLangs();renderQs();refresh();
+}
+$("impBtn").onclick=async()=>{
+  const t=await ask({title:"Import JSON",text:"Upload a .json file or paste its contents. Your current data will be replaced.",input:true,ok:"Import",file:true});
+  if(!t||!t.trim()) return;
+  try{ load(JSON.parse(t)); flash("JSON imported.") }
+  catch(err){ const m=$("msg"); m.className="msg err"; m.textContent="Invalid JSON: "+err.message }
+};
+$("imp").onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  if($("dlg").open) $("dlg").close();
+  try{ load(JSON.parse(await f.text())); flash("JSON imported.") }
+  catch(err){ const m=$("msg"); m.className="msg err"; m.textContent="Invalid JSON file: "+err.message }
+  e.target.value="";
+};
+
+
+async function copyJSON(msg){
+  try{ await navigator.clipboard.writeText(lastJSON); flash(msg||"JSON copied to clipboard.") }
+  catch{ const r=document.createRange();r.selectNodeContents($("out"));const s=getSelection();s.removeAllRanges();s.addRange(r);flash("Selected — press Ctrl+C to copy.") }
+}
+$("copy").onclick=()=>copyJSON();
+let dlCap=null;
+if(window.claude&&claude.use){ claude.use("downloads").then(c=>{dlCap=c}).catch(()=>{}) }
+$("dl").onclick=async()=>{
+  const name=(S.slug||"event")+".json",data=lastJSON+"\n";
+  if(window.claude&&claude.use){
+    if(!dlCap){ copyJSON("Direct download isn’t available on this page, so the JSON was copied to your clipboard."); return }
+    try{ await dlCap.save({filename:name,data}) }catch(e){ flash("Download was cancelled or isn’t available. Use Copy instead.") }
+    return;
+  }
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+  a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+
+if("IntersectionObserver" in window){
+  const links=[...document.querySelectorAll(".nav a")];
+  const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+en.target.id))}),{rootMargin:"-15% 0px -75% 0px"});
+  document.querySelectorAll("main section[id]").forEach(s=>io.observe(s));
+}
+load(BLANK); S.languages=LANGS_DEFAULT.slice(); slugTouched=false; labelTouched=false; renderLangs(); refresh();
+</script>
+</body>
+</html>
